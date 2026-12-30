@@ -69,6 +69,12 @@ for w in (500, 600, 800): css = [c for c in css if not re.search(rf"family:'(?:S
 (OUT / 'assets/fonts.css').write_text('\n'.join(css))
 print('own fonts', own)
 
+# ---- typos the owner asked to fix, 30 December 2026 ----
+TYPOS = {'Mcnair': 'McNair', 'scress': 'stress', 'asense of': 'a sense of', 'toolds': 'tools', 'a interactive': 'an interactive', 'aseembly': 'assembly', 'Rappahanock': 'Rappahannock', 'competencies; ,': 'competencies,'}
+def typos(t):
+    for a, b in TYPOS.items(): t = re.sub(r'(?<![\w/-])' + re.escape(a) + r'(?![\w-])', b, t)
+    return t
+
 # ---- embeds ----
 def embed(t):
     t = re.sub(r'<meta[^>]+(?:twitter:|og:|x:game)[^>]*>', '', t)
@@ -79,7 +85,7 @@ def embed(t):
     t = re.sub(r'@font-face\s*{[^}]*gstatic[^}]*}', '', t)
     t = re.sub(r'(<head[^>]*>)', r'\1<link rel="stylesheet" href="/assets/fonts-embed.css"><base target="_top">', t, count=1)
     return links(t)
-for f in (SRC / 'embeds').iterdir(): (OUT / 'embeds' / f.name).write_text(embed(f.read_text()))
+for f in (SRC / 'embeds').iterdir(): (OUT / 'embeds' / f.name).write_text(typos(embed(f.read_text())))
 
 # ---- pages ----
 STACK = json.load(open(Path(__file__).with_name('stack.json')))  # sections that need one column on small screens
@@ -130,5 +136,5 @@ for path, o in SLOTS.items():
         ld = next(json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S) if '"Product"' in x)
         s, n = re.subn(r'(<div id="[^"]*product-page-details-9"[^>]*>)', lambda m: m[1] + f'<div class="siwm-desc">{html.escape(html.unescape(ld.get("description", "")))}</div>', s, count=1); assert n == 1
     s = re.sub(r'\n\s*\n+', '\n', s)
-    dst = OUT / ((path[1:] or 'index') + '.html'); dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(s)
+    dst = OUT / ((path[1:] or 'index') + '.html'); dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(typos(s))
 print('pages', len(SLOTS), 'css files', len(used), 'pictures not in copy', len(missing), list(missing)[:12])

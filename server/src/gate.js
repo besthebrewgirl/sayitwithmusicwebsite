@@ -58,6 +58,13 @@ async function clip(req, env, key) {
 async function uploader(req, env, url) {
   if (req.method === 'PUT') { // same-site only: the page sends this header, other sites cannot
     if (!(await signedIn(req, env, 'ADMIN_PASSWORD')) || req.headers.get('x-siwm') !== '1') return say('Please sign in first.', 401);
+    if (url.pathname === '/admin/clips/lessons') { // the lesson pages and the list of clips, in one file
+      const b = await req.json().catch(() => null), pages = Object.entries(b?.pages || {});
+      if (!Array.isArray(b?.clips) || !pages.length || pages.some(([k, v]) => !PAGES[k] || typeof v !== 'string')) return say('That is not a lessons file.', 400);
+      for (const [k, v] of pages) await env.PRIVATE.put(`page:${k}`, v);
+      await env.PRIVATE.put('clips', JSON.stringify(b.clips));
+      return say('Saved', 200);
+    }
     const key = decodeURIComponent(url.pathname.slice('/admin/clips/'.length)), list = await env.PRIVATE.get('clips', 'json') || [];
     const type = (req.headers.get('content-type') || '').split(';')[0], body = await req.arrayBuffer();
     if (!list.some((c) => c.key === key)) return say('No clip by that name.', 404);
@@ -73,11 +80,11 @@ async function uploader(req, env, url) {
 body{margin:0 auto;padding:24px 18px 80px;max-width:760px;background:#0c0b0a;color:#f3eee4;font:17px/1.5 Outfit,system-ui,sans-serif}h1{color:#00a8e8}li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #2a2826}ul{list-style:none;padding:0}
 li span{flex:1 1 260px}small{display:block;color:#b0a99d}.ok{color:#7fdca4}.no{color:#ffc98a}input{color:#b0a99d;max-width:100%}.all{display:block;padding:22px;border:2px dashed #0b6f99;border-radius:12px}</style></head><body><h1>Lesson clips</h1>
 <p>Choose as many of your sound files as you like. Each one goes to the clip with the same name. Anything that doesn't match can be added next to its title.</p>
-<label class="all">Add many files <input type="file" id="many" multiple accept="audio/*"></label><p id="msg" role="status"></p><ul id="list"></ul>
+<label class="all">Add many files <input type="file" id="many" multiple accept="audio/*"></label><p><label>Lesson pages file <input type="file" id="lessons" accept=".json,application/json"></label></p><p id="msg" role="status"></p><ul id="list"></ul>
 <script>const C=${data},norm=s=>s.toLowerCase().replace(/\\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,''),L=document.getElementById('list'),M=document.getElementById('msg');
 function draw(){L.replaceChildren(...C.map(c=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('small'),st=document.createElement('b'),i=document.createElement('input');s.textContent=c.title;b.textContent=c.length+' long. '+c.where;s.append(b);st.textContent=c.have?'Added':'Missing';st.className=c.have?'ok':'no';i.type='file';i.accept='audio/*';i.setAttribute('aria-label','File for '+c.title);i.onchange=async()=>{const r=await send(c,i.files[0]);M.textContent=r===true?c.title+' added.':r;draw()};li.append(s,st,i);return li}))}
 async function send(c,f){const r=await fetch('/admin/clips/'+encodeURIComponent(c.key),{method:'PUT',headers:{'content-type':f.type||'audio/mpeg','x-siwm':'1'},body:f}).catch(()=>null);if(r&&r.ok){c.have=true;return true}return r?await r.text():'The upload was interrupted. Please try again.'}
-document.getElementById('many').onchange=async e=>{const left=[];let n=0;for(const f of e.target.files){const m=C.filter(c=>norm(c.title)===norm(f.name));if(m.length===1&&await send(m[0],f)===true)n++;else left.push(f.name);M.textContent=n+' added so far…'}M.textContent=n+' added.'+(left.length?' Please place these yourself: '+left.join(', '):'');draw()};draw()</script></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE } });
+document.getElementById('many').onchange=async e=>{const left=[];let n=0;for(const f of e.target.files){const m=C.filter(c=>norm(c.title)===norm(f.name));if(m.length===1&&await send(m[0],f)===true)n++;else left.push(f.name);M.textContent=n+' added so far…'}M.textContent=n+' added.'+(left.length?' Please place these yourself: '+left.join(', '):'');draw()};document.getElementById('lessons').onchange=async e=>{M.textContent='Loading the lesson pages…';const r=await fetch('/admin/clips/lessons',{method:'PUT',headers:{'content-type':'application/json','x-siwm':'1'},body:e.target.files[0]}).catch(()=>null);if(r&&r.ok)location.reload();else M.textContent=r?await r.text():'The upload was interrupted. Please try again.'};draw()</script></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE } });
 }
 
 export async function gate(req, env) {

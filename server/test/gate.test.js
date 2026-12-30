@@ -44,3 +44,9 @@ test('clips: only the owner adds, only signed-in teachers hear, iPhones get piec
   const r = await s.go('/curriculum-audio/love-tone-0024', { headers: { cookie: teen, range: 'bytes=2-4' } });
   assert.equal(r.status, 206); assert.equal(await r.text(), 'cde'); assert.equal(r.headers.get('content-range'), 'bytes 2-4/10');
 });
+test('lesson pages load only for the owner, and only real ones', async () => {
+  const s = setup(), put = (cookie, body) => s.go('/admin/clips/lessons', { method: 'PUT', body: JSON.stringify(body), headers: { cookie, 'x-siwm': '1' } });
+  const good = { pages: { [T]: 'NEW' }, clips: [] }, admin = s.cookie(await s.login('/admin/clips', 'adminpw')), teen = s.cookie(await s.login(T, 'teenpw'));
+  assert.equal((await put(teen, good)).status, 401); assert.equal((await put(admin, { pages: { '/about': 'x' }, clips: [] })).status, 400);
+  assert.equal((await put(admin, good)).status, 200); assert.equal(await (await s.go(T, { headers: { cookie: teen } })).text(), 'NEW');
+});
