@@ -165,6 +165,20 @@ for f in (OUT / 'assets/css').glob('*.css'):
     if not f.name.startswith(('base-', 'page-')): f.unlink()
 print('style files now', len(list((OUT / 'assets/css').glob('*.css'))), 'most on one page', max(len(re.findall('rel="stylesheet"', p.read_text())) for p in docs))
 
+# ---- shop fixes the owner asked for, 30 December 2026 ----
+GUIDE = 'the-psychological-effects-of-music-1st-4th-grade-instructors-guide'
+allp, inst = OUT / 'category/all-products.html', OUT / 'category/instructional-editions.html'
+a, t = allp.read_text(), inst.read_text()
+card = lambda s, slug: next(x for x in re.findall(r'<li data-hook="product-list-grid-item".*?</li>', s, re.S) if f'data-slug="{slug}"' in x)
+if GUIDE not in t:  # the guide was never put in this category
+    first = card(t, 'the-psychological-effects-of-music-instructors-book-for-schools')
+    t = t.replace(first, first + card(a, GUIDE), 1); t, n = re.subn(r'2( products?<)', r'3\1', t); assert n
+    grab = lambda s: next(m for m in re.finditer(r'(<script[^>]*ld\+json[^>]*>)(.*?)(</script>)', s, re.S) if 'ItemList' in m[2])
+    m = grab(t); j = json.loads(m[2]); j['itemListElement'].insert(1, next(x for x in json.loads(grab(a)[2])['itemListElement'] if GUIDE in json.dumps(x)))
+    for i, x in enumerate(j['itemListElement']): x['position'] = i + 1
+    t = t[:m.start(2)] + json.dumps(j, ensure_ascii=False) + t[m.end(2):]; inst.write_text(t)
+a = re.sub(r'/media/27747f_584acee2d2cc4319ac4dbf98179b2f93\.jpg', '/media/shop-banner.jpg', a)  # was a sample picture from Wix
+allp.write_text(re.sub(r'<meta[^>]*"(?:og|twitter):image"[^>]*>', '', a))
 DESC = json.load(open(Path(__file__).with_name('descriptions.json')))  # pages the old site had no description for
 SHARE = f'{SITE}/media/share.jpg'
 # ---- search engines: product pictures, full addresses, sitemap, robots, missing page ----
@@ -177,7 +191,7 @@ for path in SLOTS:
     old = (SRC / 'pages' / ((path[1:].replace('/', '__') or 'index') + '.html')).read_text()
     for kind, key in (('property', 'og:image'), ('name', 'twitter:image')):
         m = re.search(rf'<meta[^>]*"{key}"[^>]*content="([^"]*)"', old)
-        if m and f'"{key}"' not in t:
+        if m and '584acee' not in m[1] and f'"{key}"' not in t:
             u = links('"' + m[1] + '"').strip('"')
             assert u.startswith('/media/'), (path, u)
             t = t.replace('</head>', f'<meta {kind}="{key}" content="{SITE}{u}"></head>', 1)

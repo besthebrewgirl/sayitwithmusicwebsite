@@ -214,6 +214,21 @@ main [data-hook=product-page] [data-hook*="SocialIcon"] svg,main [data-hook=prod
 }
 [id$="_r_comp-mv5gr9wr"]{display:none!important}
 @media(min-width:1001px){footer{padding-bottom:44px!important}}
+/* Category pages on phones and upright tablets: list under the filters, full width */
+@media(max-width:750px){
+  main :has(>[data-hook=extended-gallery-side-filters-container]){flex-direction:column!important;align-items:stretch!important;width:100%!important}
+  main :has(>[data-hook=extended-gallery-side-filters-container])>*{width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important;box-sizing:border-box!important}
+  main :has(>[data-hook=tpa-components-provider]) [data-hook=extended-gallery-app-container],main [data-hook=extended-gallery-app-content]{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+  main .TPASection_mtuccauh,main #TPASection_mtuccauh{width:100%!important;margin-inline:0!important;justify-self:stretch!important}
+  main #TPASection_mtuccauh ul[data-hook=product-list-wrapper]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:26px 14px!important}
+  main [data-hook=counter-sort-container]{flex-wrap:wrap!important;gap:8px!important}
+}
+@media(max-width:1000px){main .TPASection_mtuccauh{overflow-wrap:normal}}
+@media(max-width:1000px){
+  main .TPASection_mtuccauh,main #TPASection_mtuccauh{width:100%!important;margin-inline:0!important;justify-self:stretch!important}
+  main #TPASection_mtuccauh ul[data-hook=product-list-wrapper][class*=uQ5Uah]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  img[src*="shop-banner"]{object-position:86% 50%!important}
+}
 :root{--c-bg:#0c0b0a;--c-card:#1b1917;--c-line:#2b3a44;--c-ink:#f3eee4;--c-mute:#b0a99d;--c-sky:#00a8e8}
 #siwm-cart,#siwm-pick{color:var(--c-ink);font:16px/1.5 Outfit,system-ui,sans-serif;background:var(--c-card);border:0;padding:0}
 #siwm-cart{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(440px,100vw);max-width:none;border-left:1px solid var(--c-line)}
