@@ -1,13 +1,7 @@
 @font-face{font-family:'Syne';font-weight:400;font-display:swap;src:url(/assets/fonts/syne-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'syne';font-weight:400;font-display:swap;src:url(/assets/fonts/syne-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Syne';font-weight:500;font-display:swap;src:url(/assets/fonts/syne-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'syne';font-weight:500;font-display:swap;src:url(/assets/fonts/syne-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Syne';font-weight:600;font-display:swap;src:url(/assets/fonts/syne-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'syne';font-weight:600;font-display:swap;src:url(/assets/fonts/syne-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Syne';font-weight:700;font-display:swap;src:url(/assets/fonts/syne-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'syne';font-weight:700;font-display:swap;src:url(/assets/fonts/syne-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Syne';font-weight:800;font-display:swap;src:url(/assets/fonts/syne-latin-800-normal.woff2) format('woff2')}
-@font-face{font-family:'syne';font-weight:800;font-display:swap;src:url(/assets/fonts/syne-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'Outfit';font-weight:300;font-display:swap;src:url(/assets/fonts/outfit-latin-300-normal.woff2) format('woff2')}
 @font-face{font-family:'outfit';font-weight:300;font-display:swap;src:url(/assets/fonts/outfit-latin-300-normal.woff2) format('woff2')}
 @font-face{font-family:'Outfit';font-weight:400;font-display:swap;src:url(/assets/fonts/outfit-latin-400-normal.woff2) format('woff2')}
@@ -32,6 +26,8 @@
 @font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(/assets/fonts/dm-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'dm-sans';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'dm-sans';font-weight:600;font-display:swap;src:url(/assets/fonts/dm-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600;font-display:swap;src:url(/assets/fonts/dm-sans-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'dm-sans';font-weight:700;font-display:swap;src:url(/assets/fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(/assets/fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'fahkwang';font-weight:400;font-display:swap;src:url(/assets/fonts/fahkwang-latin-400-normal.woff2) format('woff2')}

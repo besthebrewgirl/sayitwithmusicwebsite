@@ -13,14 +13,16 @@ function toggle(item, open) {
 }
 
 // Phone menu
-{
-  const btn = document.querySelector('.wixui-hamburger-open-button'), panel = document.querySelector('[data-part="hamburger-overlay"]');
+document.querySelectorAll('.wixui-hamburger-open-button').forEach((btn, i) => {
+  const panel = document.querySelectorAll('[data-part="hamburger-overlay"]')[i];
   if (btn && panel) {
     const inner = panel.querySelector('[data-animation-name]');
     const set = (on) => { panel.classList.toggle('siwm-menu-open', on); for (const x of [panel, inner]) if (x) { x.dataset.animationName = 'revealFromRight'; x.dataset.animationState = on ? 'enterDone' : 'exitDone'; } panel.dataset.visible = on; btn.setAttribute('aria-expanded', on); document.documentElement.style.overflow = on ? 'hidden' : ''; if (on) panel.querySelector('a,button')?.focus(); else btn.focus(); };
     // The old menu drew its links with a script, so build them from the main menu.
     const list = document.createElement('nav'); list.className = 'siwm-phone-menu'; list.setAttribute('aria-label', 'Phone menu');
+    const seen = new Set();
     document.querySelectorAll('nav[data-hook=menu-root] > ul > li').forEach((li) => {
+      const name = li.querySelector('[data-part=menu-item-link]')?.textContent.trim(); if (!name || seen.has(name)) return; seen.add(name);
       const top = li.querySelector('[data-part=menu-item-link]'), subs = [...li.querySelectorAll('a[data-part=dropdown-item]')].filter((x) => x.getAttribute('href'));
       const link = (x) => { const n = document.createElement('a'); n.href = x.getAttribute('href') || '#'; n.textContent = x.textContent.trim(); return n; };
       if (!subs.length) return list.append(link(top));
@@ -35,7 +37,7 @@ function toggle(item, open) {
     });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('siwm-menu-open')) set(false); });
   }
-}
+});
 
 // Help Desk: same questions and destinations as the original
 {
@@ -95,3 +97,25 @@ function toggle(item, open) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
   }
 }
+
+// On phones and tablets, embedded sections grow to show everything in them
+{
+  const small = matchMedia('(max-width:1000px)');
+  const fit = (f) => {
+    const slot = f.parentElement; if (!small.matches) { slot.style.removeProperty('height'); return; }
+    let d; try { d = f.contentDocument; } catch { return; } // forms and calendars from other sites size themselves
+    const main = d?.querySelector('#main, main'); if (!main || f.offsetHeight < 80) return;
+    const need = Math.ceil(main.getBoundingClientRect().bottom + (d.defaultView?.scrollY || 0));
+    if (need > 80 && Math.abs(need - slot.offsetHeight) > 4) slot.style.setProperty('height', need + 'px', 'important');
+  };
+  const all = () => document.querySelectorAll('iframe[src*="/embeds/"], iframe[src^="embeds/"]').forEach(fit);
+  document.querySelectorAll('iframe').forEach((f) => f.addEventListener('load', () => { fit(f); setTimeout(() => fit(f), 600); }));
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(all, 150); }); all(); addEventListener('load', all);
+}
+
+// Buttons inside embedded sections ask the page to move on
+addEventListener('message', (e) => {
+  if (![...document.querySelectorAll('iframe')].some((f) => f.contentWindow === e.source && /\/embeds\//.test(f.src))) return;
+  const to = { shop: '/shop', quote: '/booking-page' }[e.data?.type === 'siwmNav' && e.data.target];
+  if (to) location.href = to;
+});

@@ -1,0 +1,57 @@
+@font-face{font-family:'Syne';font-weight:400;font-display:swap;src:url(/assets/fonts/syne-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'syne';font-weight:400;font-display:swap;src:url(/assets/fonts/syne-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:500;font-display:swap;src:url(/assets/fonts/syne-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'syne';font-weight:500;font-display:swap;src:url(/assets/fonts/syne-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:600;font-display:swap;src:url(/assets/fonts/syne-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'syne';font-weight:600;font-display:swap;src:url(/assets/fonts/syne-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:700;font-display:swap;src:url(/assets/fonts/syne-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'syne';font-weight:700;font-display:swap;src:url(/assets/fonts/syne-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:800;font-display:swap;src:url(/assets/fonts/syne-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'syne';font-weight:800;font-display:swap;src:url(/assets/fonts/syne-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:300;font-display:swap;src:url(/assets/fonts/outfit-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'outfit';font-weight:300;font-display:swap;src:url(/assets/fonts/outfit-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:400;font-display:swap;src:url(/assets/fonts/outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'outfit';font-weight:400;font-display:swap;src:url(/assets/fonts/outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:500;font-display:swap;src:url(/assets/fonts/outfit-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'outfit';font-weight:500;font-display:swap;src:url(/assets/fonts/outfit-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:600;font-display:swap;src:url(/assets/fonts/outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'outfit';font-weight:600;font-display:swap;src:url(/assets/fonts/outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:700;font-display:swap;src:url(/assets/fonts/outfit-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'outfit';font-weight:700;font-display:swap;src:url(/assets/fonts/outfit-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'poppins-v2';font-weight:300;font-display:swap;src:url(/assets/fonts/poppins-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:300;font-display:swap;src:url(/assets/fonts/poppins-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'poppins-v2';font-weight:400;font-display:swap;src:url(/assets/fonts/poppins-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:400;font-display:swap;src:url(/assets/fonts/poppins-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'poppins-v2';font-weight:500;font-display:swap;src:url(/assets/fonts/poppins-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:500;font-display:swap;src:url(/assets/fonts/poppins-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'poppins-v2';font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'poppins-v2';font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'dm-sans';font-weight:400;font-display:swap;src:url(/assets/fonts/dm-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(/assets/fonts/dm-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'dm-sans';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'dm-sans';font-weight:600;font-display:swap;src:url(/assets/fonts/dm-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600;font-display:swap;src:url(/assets/fonts/dm-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'dm-sans';font-weight:700;font-display:swap;src:url(/assets/fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(/assets/fonts/dm-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'fahkwang';font-weight:400;font-display:swap;src:url(/assets/fonts/fahkwang-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'fahkwang';font-weight:700;font-display:swap;src:url(/assets/fonts/fahkwang-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'bricolage-grotesque';font-weight:400;font-display:swap;src:url(/assets/fonts/bricolage-grotesque-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'bricolage-grotesque';font-weight:700;font-display:swap;src:url(/assets/fonts/bricolage-grotesque-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'madefor-text';font-weight:400;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Madefor';font-weight:400;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'madefor-text';font-weight:500;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Madefor';font-weight:500;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'madefor-text';font-weight:700;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Madefor';font-weight:700;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'syne-extrabold';font-weight:400 800;font-display:swap;src:url(/assets/fonts/syne-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'madefor-text-mediumbold';font-weight:400 700;font-display:swap;src:url(/assets/fonts/wix-madefor-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'madefor-display-bold';font-weight:400 700;font-display:swap;src:url(/assets/fonts/wix-madefor-display-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'wfont_a0c786_8866c63107914ad88f9cda494311bd64';font-weight:100 900;font-display:swap;src:url(/assets/fonts/outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'wf_8866c63107914ad88f9cda494';font-weight:100 900;font-display:swap;src:url(/assets/fonts/outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'wfont_a0c786_9bcbca302e8a4721855ebf0507400050';font-weight:100 900;font-display:swap;src:url(/assets/fonts/outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'wf_9bcbca302e8a4721855ebf050';font-weight:100 900;font-display:swap;src:url(/assets/fonts/outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'wfont_a0c786_46a36e93ee8d4a7d95dfb0a345e695b8';font-weight:100 900;font-display:swap;src:url(/assets/fonts/outfit-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'wf_46a36e93ee8d4a7d95dfb0a34';font-weight:100 900;font-display:swap;src:url(/assets/fonts/outfit-latin-500-normal.woff2) format('woff2')}

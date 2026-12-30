@@ -20,7 +20,8 @@ for url, rel in man['map'].items():
         im.save(dst, fmt, **({'quality': 86, 'optimize': True} if fmt == 'JPEG' else {'optimize': True}))
         if dst.stat().st_size < (SRC / rel).stat().st_size: continue
     shutil.copy(SRC / rel, dst)
-byid = {unquote(u.split('/')[-1]): p for u, p in media.items() if 'wixstatic' in u}
+EXTRA = {f'11062b_{h}~mv2.png': f'/media/11062b_{h}.png' for h in ('f4e3e7f537ff4762a1914aa14e3e36b9', '7edd292d29b34c309100535a26dc5033', '603340b7bcb14e7785c7b65b233cd9f9', 'c67939a99eaf442d95d3f851857ceedf')}  # footer icons
+byid = {unquote(u.split('/')[-1]): p for u, p in media.items() if 'wixstatic' in u} | EXTRA
 missing = set()
 def pic(m):
     i = unquote(m[1])
@@ -36,8 +37,15 @@ def links(t):
     return t
 
 # ---- fonts, hosted with the site ----
+def fill(m):  # pictures the old site added with a script
+    tag, body = m[1], m[2]
+    if re.search(r'<img[^>]*\ssrc="[^"]', body): return m[0]
+    i = json.loads(html.unescape(re.search(r'data-image-info="([^"]*)"', tag)[1]))['imageData']; u = byid.get(i['uri'])
+    if not u: missing.add(i['uri']); return m[0]
+    fit = 'contain' if i.get('displayMode') == 'fit' else 'cover'
+    return tag + re.sub(r'<img', f'<img src="{u}" loading="lazy" style="width:100%;height:100%;object-fit:{fit}"', re.sub(r'(<img[^>]*?) style="[^"]*"', r'\1', body), count=1) + '</wow-image>'
 FAM = [("syne", 'syne', [400, 500, 600, 700, 800], ['Syne', 'syne']), ("outfit", 'outfit', [300, 400, 500, 600, 700], ['Outfit', 'outfit']),
-       ("poppins", 'poppins', [300, 400, 500, 600, 700], ['poppins-v2', 'Poppins']), ("dm-sans", 'dm-sans', [400, 500, 700], ['dm-sans', 'DM Sans']),
+       ("poppins", 'poppins', [300, 400, 500, 600, 700], ['poppins-v2', 'Poppins']), ("dm-sans", 'dm-sans', [400, 500, 600, 700], ['dm-sans', 'DM Sans']),
        ("fahkwang", 'fahkwang', [400, 700], ['fahkwang']), ("bricolage-grotesque", 'bricolage-grotesque', [400, 700], ['bricolage-grotesque']), ("wix-madefor-text", 'wix-madefor-text', [400, 500, 700], ['madefor-text', 'Madefor'])]
 css = []
 def face(fam, file, w): css.append(f"@font-face{{font-family:'{fam}';font-weight:{w};font-display:swap;src:url(/assets/fonts/{file}) format('woff2')}}")
@@ -56,6 +64,8 @@ own = {}
 for hid, w in re.findall(r'(wfont_a0c786_[0-9a-f]{32})[^;"}]*?orig_outfit_(\w+)', allp): own[hid] = {'regular': 400, 'medium': 500, 'semibold': 600, 'bold': 700}[w]
 for hid, w in own.items():
     face(hid, font('outfit', w), '100 900'); face('wf_' + hid[13:13 + 25], font('outfit', w), '100 900')
+(OUT / 'assets/fonts-embed.css').write_text('\n'.join(css))
+for w in (500, 600, 800): css = [c for c in css if not re.search(rf"family:'(?:Syne|syne)';font-weight:{w};", c)]
 (OUT / 'assets/fonts.css').write_text('\n'.join(css))
 print('own fonts', own)
 
@@ -67,11 +77,13 @@ def embed(t):
     t = re.sub(r'<script[^>]*grok\.com[^>]*></script>', '', t)
     t = re.sub(r'@import url\([^)]*fonts\.googleapis[^)]*\);?', '', t)
     t = re.sub(r'@font-face\s*{[^}]*gstatic[^}]*}', '', t)
-    t = re.sub(r'(<head[^>]*>)', r'\1<link rel="stylesheet" href="/assets/fonts.css"><base target="_top">', t, count=1)
+    t = re.sub(r'(<head[^>]*>)', r'\1<link rel="stylesheet" href="/assets/fonts-embed.css"><base target="_top">', t, count=1)
     return links(t)
 for f in (SRC / 'embeds').iterdir(): (OUT / 'embeds' / f.name).write_text(embed(f.read_text()))
 
 # ---- pages ----
+STACK = json.load(open(Path(__file__).with_name('stack.json')))  # sections that need one column on small screens
+ORDER = json.load(open(Path(__file__).with_name('order.json')))  # keeps the desktop reading order
 used = {}
 def style(m):
     a, c = m[1], re.sub(r'@font-face\s*{[^}]*}', '', links(m[2]))
@@ -91,6 +103,7 @@ for path, o in SLOTS.items():
         fr = f'<iframe src="{src}" title="{"Say It With Music logo" if logo else title}" style="width:100%;height:100%;border:0;display:block;background:transparent"{"" if logo else " allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture; payment\""} allowfullscreen></iframe>'
         n = s.count(f'<div id="{cid}"></div>'); assert n == 1, (path, cid, n)
         s = s.replace(f'<div id="{cid}"></div>', f'<div id="{cid}">{fr}</div>')
+    s = re.sub(r'(<wow-image[^>]*>)(.*?)</wow-image>', fill, s, flags=re.S)
     canon = re.search(r'<link rel="canonical"[^>]*>', s); ogs = re.findall(r'<meta property="og:(?:url|image)"[^>]*>', s)
     s = re.sub(r'<style([^>]*)>(.*?)</style>', style, s, flags=re.S)
     s = re.sub(r'<!--(?!\[).*?-->', '', s, flags=re.S)
@@ -103,6 +116,11 @@ for path, o in SLOTS.items():
         k = re.match(r'<meta property="og:\w+"', g)[0]; v = links(g) if 'image' in k else g
         if 'image' in k: v = v.replace('content="/media', f'content="{SITE}/media')
         s = re.sub(re.escape(k) + r'[^>]*>', lambda m: v, s, count=1)
+    small = STACK.get(path, {})
+    rules = ''.join(f'@media(max-width:{w}px){{{",".join(v)}{{display:flex!important;flex-direction:column!important;height:auto!important;gap:14px}}{",".join(x + ">*" for x in v)}{{position:relative!important;inset:auto!important;width:auto!important;max-width:100%!important;height:auto!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important;align-self:stretch!important}}}}' for w, v in small.items() if v)
+    s = re.sub(r'<meta[^>]*name="viewport"[^>]*>', '', s).replace('<head>', '<head><meta name="viewport" content="width=device-width, initial-scale=1">', 1)
+    if path in ORDER: rules += '@media(max-width:1000px){' + ''.join(f'#{i}{{order:{n}}}' for i, n in ORDER[path].items()) + '}'
+    if rules: s = s.replace('</head>', f'<style>{rules}</style></head>', 1)
     s = s.replace('</head>', '<link rel="icon" href="/media/favicon.svg"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/cart.css"></head>', 1)
     s = s.replace('</body>', '<script src="/assets/site.js" defer></script><script src="/assets/cart.js" defer></script></body>', 1)
     if path == '/shop':  # owner's rule, December 2026: the minimum covers student books only
