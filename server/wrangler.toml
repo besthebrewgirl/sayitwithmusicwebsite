@@ -6,6 +6,9 @@ workers_dev = true
 preview_urls = false
 triggers = { crons = ["*/10 * * * *"] }
 
+[observability]
+enabled = true
+
 [vars]
 STAGING = "true" # private test site: everything asks for a password. Remove at launch.
 SITE_URL = "https://sayitwithmusic-test.avaj.workers.dev"

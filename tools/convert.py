@@ -138,3 +138,28 @@ for path, o in SLOTS.items():
     s = re.sub(r'\n\s*\n+', '\n', s)
     dst = OUT / ((path[1:] or 'index') + '.html'); dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(typos(s))
 print('pages', len(SLOTS), 'css files', len(used), 'pictures not in copy', len(missing), list(missing)[:12])
+
+# ---- fewer, sturdier requests: combine the many small style files ----
+import collections
+LINK = re.compile(r'<link rel="stylesheet" href="(/assets/[^"]+)">\n?')
+docs = {p: p.read_text() for p in OUT.rglob('*.html') if 'embeds' not in p.parts and p.name != 'checkout.html' and not p.name.startswith('access-')}
+seen = collections.Counter(h for t in docs.values() for h in set(LINK.findall(t)))
+order = [h for h in LINK.findall(docs[OUT / 'schoolinfo.html']) if seen[h] >= 75]
+def save(text, name):
+    h = hashlib.sha1(text.encode()).hexdigest()[:12]; f = OUT / 'assets/css' / f'{name}-{h}.css'; f.write_text(text); return f'/assets/css/{f.name}'
+squeeze = lambda t: re.sub(r'\n\s*\n+', '\n', t)
+RETRY = "onerror=\"if(!this.dataset.t){this.dataset.t=1;this.href+='?again'}\""  # one more try if a file does not arrive
+base = save(squeeze('\n'.join((OUT / h[1:]).read_text() for h in order)), 'base')
+for p, t in docs.items():
+    first = [1]
+    def one(m):
+        h = m[1]
+        if h in order:
+            if first: first.clear(); return f'<link rel="stylesheet" href="{base}" {RETRY}>'
+            return ''
+        c = squeeze((OUT / h[1:]).read_text())
+        return f'<style>{c}</style>' if len(c) < 20000 else f'<link rel="stylesheet" href="{save(c, "page")}" {RETRY}>'
+    p.write_text(LINK.sub(one, t))
+for f in (OUT / 'assets/css').glob('*.css'):
+    if not f.name.startswith(('base-', 'page-')): f.unlink()
+print('style files now', len(list((OUT / 'assets/css').glob('*.css'))), 'most on one page', max(len(re.findall('rel="stylesheet"', p.read_text())) for p in docs))

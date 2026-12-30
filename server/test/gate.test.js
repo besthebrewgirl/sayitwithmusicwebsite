@@ -50,3 +50,8 @@ test('lesson pages load only for the owner, and only real ones', async () => {
   assert.equal((await put(teen, good)).status, 401); assert.equal((await put(admin, { pages: { '/about': 'x' }, clips: [] })).status, 400);
   assert.equal((await put(admin, good)).status, 200); assert.equal(await (await s.go(T, { headers: { cookie: teen } })).text(), 'NEW');
 });
+test('a file that fails once is tried again, and failures are never remembered', async () => {
+  const s = setup(); let n = 0; s.env.ASSETS.fetch = async () => ++n < 3 ? new Response('', { status: n === 1 ? 500 : 404 }) : new Response('CSS');
+  const r = await s.go('/assets/css/base-1.css'); assert.equal(await r.text(), 'CSS'); assert.match(r.headers.get('cache-control'), /immutable/);
+  s.env.ASSETS.fetch = async () => { throw new Error('down'); }; const b = await s.go('/about'); assert.equal(b.status, 503); assert.equal(b.headers.get('cache-control'), 'no-store');
+});

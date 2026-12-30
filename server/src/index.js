@@ -152,6 +152,22 @@ async function printfulWebhook(req, env, url) {
   return json({ ok: true });
 }
 
+// Sends a page, picture or style file. A hiccup in storage gets two more tries before the visitor sees it.
+async function file(req, env, url) {
+  let r;
+  for (let i = 0; i < 3; i++) {
+    r = await env.ASSETS.fetch(req.clone()).catch(() => null);
+    if (r && r.status < 500 && !(r.status === 404 && url.pathname.startsWith('/assets/'))) break;
+    console.error('file not sent', url.pathname, r?.status, 'try', i + 1);
+    await new Promise((ok) => setTimeout(ok, 60 * (i + 1)));
+  }
+  if (!r) return new Response('Please reload the page.', { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '1' } });
+  const h = new Headers(r.headers);
+  if (!r.ok && r.status !== 304) h.set('Cache-Control', 'no-store'); // never remember a failure
+  else if (/^\/assets\/(css|fonts)\//.test(url.pathname)) h.set('Cache-Control', 'private, max-age=31536000, immutable');
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), route = `${req.method} ${url.pathname}`;
@@ -160,7 +176,7 @@ export default {
     if (route === 'POST /api/webhooks/lulu') return luluWebhook(req, env);
     if (route === 'POST /api/webhooks/printful') return printfulWebhook(req, env, url);
     const answer = await gate(req, env); if (answer) return answer;
-    return env.ASSETS ? env.ASSETS.fetch(req) : json({ error: 'not found' }, 404);
+    return env.ASSETS ? file(req, env, url) : json({ error: 'not found' }, 404);
   },
   async scheduled(_e, env) {
     // A run that died mid-send is unclear, so it goes to a person, never straight back out.
