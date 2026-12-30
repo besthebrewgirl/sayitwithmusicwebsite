@@ -179,7 +179,7 @@ if GUIDE not in t:  # the guide was never put in this category
     t = t[:m.start(2)] + json.dumps(j, ensure_ascii=False) + t[m.end(2):]; inst.write_text(t)
 a = re.sub(r'/media/27747f_584acee2d2cc4319ac4dbf98179b2f93\.jpg', '/media/shop-banner.jpg', a)  # was a sample picture from Wix
 allp.write_text(re.sub(r'<meta[^>]*"(?:og|twitter):image"[^>]*>', '', a))
-DESC = json.load(open(Path(__file__).with_name('descriptions.json')))  # pages the old site had no description for
+DESC = json.load(open(Path(__file__).with_name('descriptions.json')))  # new wording, 30 December 2026: client pages use the HER Force client type records
 SHARE = f'{SITE}/media/share.jpg'
 # ---- search engines: product pictures, full addresses, sitemap, robots, missing page ----
 def full(m):
@@ -196,7 +196,8 @@ for path in SLOTS:
             assert u.startswith('/media/'), (path, u)
             t = t.replace('</head>', f'<meta {kind}="{key}" content="{SITE}{u}"></head>', 1)
     if path in DESC:
-        assert not re.search(r'<meta[^>]*name="description"', t), path
+        if m := re.search(r'<meta[^>]*name="description"[^>]*content="([^"]*)"[^>]*>', t):  # client pages: replace the old text everywhere it was used
+            t = re.sub(r'<meta[^>]*"(?:description|og:description|twitter:description)"[^>]*>', '', t)
         d = html.escape(DESC[path], quote=True); add = f'<meta name="description" content="{d}">'
         for kind, key in (('property', 'og:description'), ('name', 'twitter:description')):
             if f'"{key}"' not in t: add += f'<meta {kind}="{key}" content="{d}">'
