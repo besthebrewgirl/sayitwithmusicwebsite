@@ -78,3 +78,14 @@ li[data-hook=product-list-grid-item][data-hook=product-list-grid-item][data-hook
   .comp-mxi1jpdd_r_comp-mu79hx38-container>[id$=mtvrb87c]{flex:0 0 auto;width:auto!important}
 }
 @media(max-width:1000px){.comp-mxi1jpdd_r_comp-mu79hx38-container>[id$=mtvrb87c]{display:none!important}}
+
+/* Approved 30 Dec 2026: product pages had black text on a black page; use the shop's own colours */
+main [data-hook=product-page] :is([data-hook=product-title],[data-hook=color-picker-fieldset-label],[data-hook=fieldset-label],[data-hook$=label-asterisk]){color:#f3eee4!important}
+main [data-hook=product-page] [data-hook=product-prices-wrapper] *{color:#00a8e8!important}
+main [data-hook=product-page] [data-hook=description],main [data-hook=product-page] [data-hook=description] *{color:#b0a99d!important}
+main [data-hook=product-page] [data-hook*="SocialIcon"] svg,main [data-hook=product-page] [data-hook*="SocialIcon"] svg *{fill:#f3eee4!important}
+/* Approved 30 Dec 2026: every shop column fits on computers */
+@media(min-width:1001px){
+  #SITE_CONTAINER ul[data-hook=product-list-wrapper][data-hook]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #SITE_CONTAINER ul[data-hook=product-list-wrapper]>li{width:auto!important;min-width:0!important}
+}
