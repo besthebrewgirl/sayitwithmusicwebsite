@@ -64,6 +64,7 @@ def embed(t):
     t = re.sub(r'<meta[^>]+(?:twitter:|og:|x:game)[^>]*>', '', t)
     t = re.sub(r'<link[^>]+(?:fonts\.g|__grok|rel="(?:manifest|icon|apple-touch-icon|preconnect)")[^>]*>', '', t)
     t = re.sub(r'<link[^>]+rel="modulepreload"[^>]*>|<script[^>]*type="module"[^>]*src="[^"]*/assets/[^"]*"[^>]*></script>', '', t)
+    t = re.sub(r'<script[^>]*grok\.com[^>]*></script>', '', t)
     t = re.sub(r'@import url\([^)]*fonts\.googleapis[^)]*\);?', '', t)
     t = re.sub(r'@font-face\s*{[^}]*gstatic[^}]*}', '', t)
     t = re.sub(r'(<head[^>]*>)', r'\1<link rel="stylesheet" href="/assets/fonts.css"><base target="_top">', t, count=1)
