@@ -1,0 +1,7 @@
+.siwm-open [class*="__animationBox"]{grid-template-rows:1fr!important}
+.siwm-open [class*="__accordionContent"],.siwm-open [class*="__accordionContent"]>div{display:block!important}
+.siwm-open .wixui-accordion__icon{transform:rotate(45deg)}
+.siwm-menu-open{visibility:visible!important;opacity:1!important}
+.siwm-sub-open>.wixui-vertical-menu__submenu,.siwm-sub-open .wixui-vertical-menu__submenu{display:block!important;visibility:visible!important;height:auto!important}
+.siwm-phone-menu{position:absolute;top:100px;left:0;right:0;padding:0 18px 140px 30px;font:17px/1.4 Outfit,sans-serif;letter-spacing:.04em}
+.siwm-phone-menu a,.siwm-phone-menu summary{display:block;padding:11px 0;color:#5f584e;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}.siwm-phone-menu summary::after{content:" +"}.siwm-phone-menu [open]>summary::after{content:" \2212"}.siwm-phone-menu details a{padding-left:14px;font-size:15px}

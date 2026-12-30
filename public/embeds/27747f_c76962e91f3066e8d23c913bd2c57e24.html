@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="stylesheet" href="/assets/fonts.css"><base target="_top">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  html, body { margin: 0; height: 100%; background: #0C0B0A; }
+  .eq {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; width: 100%; height: 100%; overflow: hidden;
+    padding: 0 8px; box-sizing: border-box;
+  }
+  .eq span {
+    flex: 0 0 8px; width: 8px; height: 70%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #0088CB 0%, #0088CB 42%, #0077a8 100%);
+    box-shadow: 0 0 12px rgba(0, 168, 232, 0.3);
+    transform-origin: center;
+    animation: wave 8s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.16); }
+    18% { transform: scaleY(0.42); }
+    36% { transform: scaleY(0.78); }
+    54% { transform: scaleY(1); }
+    72% { transform: scaleY(0.5); }
+    86% { transform: scaleY(0.24); }
+  }
+</style>
+</head>
+<body>
+<div class="eq" id="eq"></div>
+<script>
+  var n = 420;
+  var row = document.getElementById("eq");
+  for (var i = 0; i < n; i++) {
+    var s = document.createElement("span");
+    s.style.animationDelay = ((i * 0.22) % 10) + "s";
+    s.style.animationDuration = (7.5 + (i % 7) * 0.5) + "s";
+    row.appendChild(s);
+  }
+</script>
+</body>
+</html>

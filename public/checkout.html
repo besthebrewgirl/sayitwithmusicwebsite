@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout | Say It With Music</title><meta name="robots" content="noindex">
+<link rel="icon" href="/media/favicon.svg"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/cart.css">
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--card:#1b1917;--line:#2b3a44;--ink:#f3eee4;--mute:#b0a99d;--blue:#0088cb;--sky:#00a8e8;--sand:#d6d2c6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,sans-serif;line-height:1.15;margin:0}p{margin:0}a{color:var(--sky)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{background:#0077b3;color:#fff;border:0;border-radius:999px;min-height:48px;padding:0 26px;font:700 16px Syne,sans-serif}.btn:hover{background:#0088cb}.btn:disabled{background:#33383c;color:#a9adb0;cursor:not-allowed}
+.link{background:none;border:0;color:var(--sky);text-decoration:underline;min-height:44px;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.test{background:#0077b3;color:#fff;text-align:center;padding:8px 16px;font-size:14px}header{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}header a{color:var(--ink);text-decoration:none;font:600 20px Syne,sans-serif}
+</style></head><body>
+<div class="test">Test version. No card is charged and nothing is printed or shipped.</div><header><a href="/">Say It With Music</a></header>
+<main id="checkout">
+<style>
+#checkout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:80vh}
+#form{padding:32px clamp(18px,5vw,64px) 64px;max-width:720px;justify-self:end;width:100%}
+#sum{background:var(--card);padding:32px clamp(18px,4vw,48px);border-left:1px solid var(--line)}#sum>div{max-width:440px;position:sticky;top:90px}
+#form h2{font-size:22px;margin:30px 0 12px}.f{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.f label{grid-column:span 6;font-size:14px;color:var(--mute)}.f .h{grid-column:span 3}.f .t{grid-column:span 2}
+.f input,.code input{display:block;width:100%;min-height:48px;background:#151311;border:1px solid #57524b;border-radius:8px;padding:0 12px;color:var(--ink);margin-top:3px}
+input.bad{border-color:#ff8f7d!important}.err{color:#ffa294;font-size:14px;min-height:20px}
+.ship label{display:flex;gap:12px;align-items:center;border:1px solid #57524b;padding:12px 14px;min-height:56px}.ship label+label{border-top:0}.ship label:first-child{border-radius:8px 8px 0 0}.ship label:last-child{border-radius:0 0 8px 8px}.ship b{margin-left:auto}.ship small{display:block;color:var(--mute);font-size:14px}
+.ship label:has(:checked){background:#0b2c3e}input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:20px;height:20px;flex:none}
+.pay{border:1px dashed #6f8b9a;border-radius:8px;padding:18px;color:var(--mute)}.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.li{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:8px 0}.li img{width:60px;height:60px;object-fit:contain;background:#000;border-radius:6px}.li small{display:block;color:var(--mute);font-size:14px}
+.tot{display:flex;justify-content:space-between;padding:4px 0}.big{font:700 22px Syne,sans-serif;border-top:1px solid var(--line);margin-top:10px;padding-top:12px}.code{display:flex;gap:8px;align-items:end;margin:14px 0 0}.code label{flex:1;font-size:14px;color:var(--mute)}
+#pay{width:100%;margin-top:20px;min-height:56px;font-size:18px}
+@media(max-width:820px){#checkout{display:flex;flex-direction:column-reverse}#sum{border:0;border-bottom:1px solid var(--line)}#sum>div{position:static;max-width:none}#form{max-width:none;justify-self:auto}}
+</style>
+<form id="form" novalidate><button type="button" class="link" id="back">Back to shop</button>
+<h2>Contact</h2><div class="f"><label>Email<input id="email" type="email" autocomplete="email" required></label></div>
+<h2>Delivery</h2><div class="f">
+<label class="h">First name<input id="first" autocomplete="given-name" required></label><label class="h">Last name<input id="last" autocomplete="family-name" required></label>
+<label>School or organization (optional)<input id="org" autocomplete="organization"></label>
+<label>Address<input id="addr" autocomplete="address-line1" required></label><label>Apartment, suite or building (optional)<input id="addr2" autocomplete="address-line2"></label>
+<label class="t">City<input id="city" autocomplete="address-level2" required></label><label class="t">State<input id="state" autocomplete="address-level1" maxlength="2" required></label><label class="t">ZIP code<input id="zip" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}(-\d{4})?" required></label>
+<label>Phone, for delivery updates<input id="phone" type="tel" autocomplete="tel" required></label></div>
+<h2>Shipping method</h2><div class="ship" id="ship"></div>
+<h2>Payment</h2><div class="pay">Stripe's secure form goes here in the live version, with cards, Apple Pay and Google Pay. This test asks for no card details.</div>
+<label class="chk"><input type="checkbox" id="same" checked>Billing address is the same as delivery</label>
+<div class="f" id="bill" hidden><label>Billing address<input id="baddr" autocomplete="billing address-line1"></label><label class="t">City<input id="bcity"></label><label class="t">State<input id="bstate" maxlength="2"></label><label class="t">ZIP code<input id="bzip" inputmode="numeric"></label></div>
+<p class="err" id="ferr" role="alert"></p><button class="btn" id="pay">Place test order</button></form>
+<aside id="sum" aria-label="Order summary"><div><h2 style="font-size:20px">Order summary</h2><div id="lines"></div>
+<div class="code"><label>Discount code<input id="code" placeholder="Try SAMPLE10"></label><button type="button" class="btn" id="apply">Apply</button></div><p class="err" id="cerr" role="status"></p><div id="totals"></div>
+<p style="color:var(--mute);font-size:14px;margin-top:14px">Shipping prices, the 8% tax and the discount are sample figures. Live prices will come from the printers and Stripe.</p></div></aside>
+</main>
+
+<main id="done" hidden>
+<style>#done{max-width:680px;margin:auto;padding:56px 20px 80px}#done h1{font-size:clamp(34px,6vw,50px)}#done ol{padding:0;list-style:none;margin:26px 0;border-left:3px solid var(--blue)}#done li{padding:8px 0 8px 20px}#done li span{display:block;color:var(--mute)}</style>
+<h1>Thank you, <span id="who"></span></h1><p style="font-size:18px;margin-top:10px">Test order <b id="ono"></b>, total <b id="ototal"></b>. The live site would email a receipt to <span id="omail"></span>.</p><ol id="steps"></ol><button class="btn" id="again">Back to shop</button>
+</main>
+
+<script src="/assets/cart.js"></script><script>{
+const SH=[['Standard','5 to 9 business days',4.99,.6],['Ground','3 to 5 business days',9.99,.9],['Express','1 to 2 business days',24.99,2]];
+const $=i=>document.getElementById(i),{by,opt,sum,units,money:$$,r2}=SIWM;let ship=0,disc=0;
+const rate=i=>r2(SH[i][2]+SH[i][3]*units());
+const T=()=>{const s=sum(),d=r2(s*disc),h=rate(ship),x=r2((s-d)*.08);return{s,d,h,x,t:r2(s-d+h+x)}};
+function draw(){const cart=SIWM.cart,t=T();$('lines').innerHTML=cart.map(l=>{const p=by(l.id);return`<div class="li"><img src="/media/${p.i}" alt=""><div>${p.n}<small>${opt(l)?opt(l)+' · ':''}Quantity ${l.q}</small></div><b>${$$(p.p*l.q)}</b></div>`}).join('');
+$('ship').innerHTML=SH.map((s,i)=>`<label><input type="radio" name="sh" value="${i}" ${i===ship?'checked':''}><span>${s[0]}<small>${s[1]}</small></span><b>${$$(rate(i))}</b></label>`).join('');
+$('totals').innerHTML=[['Subtotal',t.s],...(t.d?[['Discount',-t.d]]:[]),['Shipping',t.h],['Tax',t.x]].map(([a,b])=>`<div class="tot"><span>${a}</span><span>${$$(b)}</span></div>`).join('')+`<div class="tot big"><span>Total</span><span>${$$(t.t)}</span></div>`;}
+
+$('ship').addEventListener('change',e=>{ship=+e.target.value;draw();$('ship').querySelector(':checked').focus()});
+$('same').onchange=()=>{$('bill').hidden=$('same').checked;for(const i of['baddr','bcity','bstate','bzip'])$(i).required=!$('same').checked};
+$('apply').onclick=()=>{const ok=$('code').value.trim().toUpperCase()==='SAMPLE10';disc=ok?.1:0;$('cerr').style.color=ok?'var(--sky)':'';$('cerr').textContent=ok?'10% off applied.':'That code is not valid.';draw()};
+$('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('apply').click()}};
+$('form').addEventListener('submit',e=>{e.preventDefault();const bad=[...$('form').querySelectorAll('.f input')].filter(i=>{const b=!i.checkValidity()||(i.required&&!i.value.trim());i.classList.toggle('bad',b);i.setAttribute('aria-invalid',b);return b});
+if(bad.length){$('ferr').textContent='Please check the highlighted fields.';bad[0].focus();return}const cart=SIWM.cart;if(!SIWM.ready()){SIWM.open();return}
+$('ferr').textContent='';const t=T(),bk=cart.some(l=>!by(l.id).z),cl=cart.some(l=>by(l.id).z);$('who').textContent=$('first').value.trim();$('omail').textContent=$('email').value.trim();$('ono').textContent='TEST-'+String(Date.now()).slice(-6);$('ototal').textContent=$$(t.t);
+$('steps').innerHTML=[['Payment confirmed','Stripe tells the website that the payment went through.'],...(bk?[['Books sent to Lulu','Lulu prints and ships them to the customer.']]:[]),...(cl?[['Clothing sent to its printer','A separate order goes to your clothing print company.']]:[]),['Tracking emailed','The customer gets a tracking link when each package ships.']].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+SIWM.clear();disc=0;$('form').reset();$('bill').hidden=true;$('code').value='';$('cerr').textContent='';$('checkout').hidden=true;$('done').hidden=false;scrollTo(0,0)});
+$('form').addEventListener('input',e=>{if(e.target.classList.contains('bad')&&e.target.checkValidity()){e.target.classList.remove('bad');e.target.removeAttribute('aria-invalid');if(!$('form').querySelector('.bad'))$('ferr').textContent=''}});
+
+$('back').onclick=$('again').onclick=()=>location.href='/shop';SIWM.onChange(draw);draw();if(!SIWM.ready())SIWM.open();
+}</script></body></html>

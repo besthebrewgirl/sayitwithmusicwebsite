@@ -26,7 +26,7 @@ async function checkout(req, env) {
   const id = crypto.randomUUID();
   const f = new URLSearchParams({
     mode: 'payment', ui_mode: 'embedded', client_reference_id: id,
-    return_url: `${env.SITE_URL}/shop/thank-you?order=${id}`,
+    return_url: `${env.SITE_URL}/checkout?paid=${id}`,
     'automatic_tax[enabled]': 'true', 'phone_number_collection[enabled]': 'true',
     allow_promotion_codes: 'true', 'shipping_address_collection[allowed_countries][0]': 'US',
   });

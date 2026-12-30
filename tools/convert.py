@@ -1,0 +1,115 @@
+"""Turns the saved copy of the old site into plain pages in public/. Run: python3 tools/convert.py COPY_DIR SLOTS_JSON FONTS_DIR"""
+import sys, re, json, os, hashlib, shutil, html
+from pathlib import Path
+from urllib.parse import unquote
+SRC, SLOTS, FONTS = Path(sys.argv[1]), json.load(open(sys.argv[2])), Path(sys.argv[3])
+OUT = Path(__file__).resolve().parent.parent / 'public'
+SITE = 'https://www.sayitwith-music.com'
+man = json.load(open(SRC / 'manifest.json'))
+for d in ('assets/css', 'assets/fonts', 'media', 'embeds'): (OUT / d).mkdir(parents=True, exist_ok=True)
+
+# ---- media: same pictures, very large ones capped at 2000px ----
+from PIL import Image
+media = {}
+for url, rel in man['map'].items():
+    if not rel.startswith('media/'): continue
+    name = rel[6:].replace('~mv2', ''); media[url] = '/media/' + name; dst = OUT / 'media' / name
+    if dst.exists(): continue
+    if name.lower().endswith(('jpg', 'jpeg', 'png')) and (SRC / rel).stat().st_size > 400_000:
+        im = Image.open(SRC / rel); fmt = im.format; im.thumbnail((2000, 2000))
+        im.save(dst, fmt, **({'quality': 86, 'optimize': True} if fmt == 'JPEG' else {'optimize': True}))
+        if dst.stat().st_size < (SRC / rel).stat().st_size: continue
+    shutil.copy(SRC / rel, dst)
+byid = {unquote(u.split('/')[-1]): p for u, p in media.items() if 'wixstatic' in u}
+missing = set()
+def pic(m):
+    i = unquote(m[1])
+    if i in byid: return byid[i]
+    missing.add(i); return m[0]
+def links(t):
+    t = re.sub(r'https://static\.wixstatic\.com/media/((?:[\w.-]|~|%7E)+?\.(?:jpe?g|png|webp|gif|svg|avif))(?:/v1/[^"\'\s)<>]*?/(?:[\w.-]|~|%[0-9A-F]{2})+\.(?:jpe?g|png|webp|gif|avif))?', pic, t, flags=re.I)
+    for u, p in media.items():
+        if 'grok.me' in u: t = t.replace(u, p)
+    t = re.sub(r'https?://(?:www\.sayitwith-music\.com|(?:tamayal|avaj9)\.wixstudio\.com/siwm)(/[\w./-]*)?(?=["\'#?\s&])', lambda m: (m[1] or '/').rstrip('/') or '/', t)
+    for old, new in {'/about-music-curriculum': '/selbooks', '/quoterequest': '/booking-page'}.items(): t = t.replace(f'href="{old}"', f'href="{new}"')  # old draft addresses
+    t = t.replace('var S="/blank-4"', 'var S="/shop"')
+    return t
+
+# ---- fonts, hosted with the site ----
+FAM = [("syne", 'syne', [400, 500, 600, 700, 800], ['Syne', 'syne']), ("outfit", 'outfit', [300, 400, 500, 600, 700], ['Outfit', 'outfit']),
+       ("poppins", 'poppins', [300, 400, 500, 600, 700], ['poppins-v2', 'Poppins']), ("dm-sans", 'dm-sans', [400, 500, 700], ['dm-sans', 'DM Sans']),
+       ("fahkwang", 'fahkwang', [400, 700], ['fahkwang']), ("bricolage-grotesque", 'bricolage-grotesque', [400, 700], ['bricolage-grotesque']), ("wix-madefor-text", 'wix-madefor-text', [400, 500, 700], ['madefor-text', 'Madefor'])]
+css = []
+def face(fam, file, w): css.append(f"@font-face{{font-family:'{fam}';font-weight:{w};font-display:swap;src:url(/assets/fonts/{file}) format('woff2')}}")
+def font(pkg, w):
+    n = f'{pkg}-latin-{w}-normal.woff2'; shutil.copy(FONTS / pkg / 'files' / n, OUT / 'assets/fonts' / n); return n
+for pkg, _, ws, fams in FAM:
+    for w in ws:
+        n = font(pkg, w)
+        for f in fams: face(f, n, w)
+    shutil.copy(FONTS / pkg / 'LICENSE', OUT / 'assets/fonts' / f'{pkg}-LICENSE.txt')
+face('syne-extrabold', font('syne', 800), '400 800'); face('madefor-text-mediumbold', font('wix-madefor-text', 500), '400 700')
+face('madefor-display-bold', font('wix-madefor-display', 700), '400 700')
+# the owner's three uploaded fonts are weights of Outfit
+allp = '\n'.join((SRC / 'pages' / f).read_text() for f in ('index.html', 'schoolinfo.html', 'about.html', 'career-paths.html', 'psychofmusic.html'))
+own = {}
+for hid, w in re.findall(r'(wfont_a0c786_[0-9a-f]{32})[^;"}]*?orig_outfit_(\w+)', allp): own[hid] = {'regular': 400, 'medium': 500, 'semibold': 600, 'bold': 700}[w]
+for hid, w in own.items():
+    face(hid, font('outfit', w), '100 900'); face('wf_' + hid[13:13 + 25], font('outfit', w), '100 900')
+(OUT / 'assets/fonts.css').write_text('\n'.join(css))
+print('own fonts', own)
+
+# ---- embeds ----
+def embed(t):
+    t = re.sub(r'<meta[^>]+(?:twitter:|og:|x:game)[^>]*>', '', t)
+    t = re.sub(r'<link[^>]+(?:fonts\.g|__grok|rel="(?:manifest|icon|apple-touch-icon|preconnect)")[^>]*>', '', t)
+    t = re.sub(r'<link[^>]+rel="modulepreload"[^>]*>|<script[^>]*type="module"[^>]*src="[^"]*/assets/[^"]*"[^>]*></script>', '', t)
+    t = re.sub(r'@import url\([^)]*fonts\.googleapis[^)]*\);?', '', t)
+    t = re.sub(r'@font-face\s*{[^}]*gstatic[^}]*}', '', t)
+    t = re.sub(r'(<head[^>]*>)', r'\1<link rel="stylesheet" href="/assets/fonts.css"><base target="_top">', t, count=1)
+    return links(t)
+for f in (SRC / 'embeds').iterdir(): (OUT / 'embeds' / f.name).write_text(embed(f.read_text()))
+
+# ---- pages ----
+used = {}
+def style(m):
+    a, c = m[1], re.sub(r'@font-face\s*{[^}]*}', '', links(m[2]))
+    if not c.strip(): return ''
+    if 'data-href' in a or 'data-url' in a or len(c) > 3000:
+        h = hashlib.sha1(c.encode()).hexdigest()[:12]; used[h] = used.get(h, 0) + 1
+        (OUT / 'assets/css' / f'{h}.css').write_text(c); return f'<link rel="stylesheet" href="/assets/css/{h}.css">'
+    return f'<style{a}>{c}</style>'
+for f in (OUT / 'assets/css').glob('*.css'): f.unlink()
+for path, o in SLOTS.items():
+    s = (SRC / 'pages' / ((path[1:].replace('/', '__') or 'index') + '.html')).read_text()
+    slot = dict(o['map'])
+    if o['left']: slot[o['rest'][-1]] = '/embeds/' + o['left'][0]
+    title = html.escape(re.search(r'<title[^>]*>(.*?)</title>', s, re.S)[1].split('|')[0].strip()[:80], quote=True)
+    for cid, src in slot.items():
+        logo = '22a6cf_e12' in src
+        fr = f'<iframe src="{src}" title="{"Say It With Music logo" if logo else title}" style="width:100%;height:100%;border:0;display:block;background:transparent"{"" if logo else " allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture; payment\""} allowfullscreen></iframe>'
+        n = s.count(f'<div id="{cid}"></div>'); assert n == 1, (path, cid, n)
+        s = s.replace(f'<div id="{cid}"></div>', f'<div id="{cid}">{fr}</div>')
+    canon = re.search(r'<link rel="canonical"[^>]*>', s); ogs = re.findall(r'<meta property="og:(?:url|image)"[^>]*>', s)
+    s = re.sub(r'<style([^>]*)>(.*?)</style>', style, s, flags=re.S)
+    s = re.sub(r'<!--(?!\[).*?-->', '', s, flags=re.S)
+    s = re.sub(r'<link[^>]+href="https://(?:static|siteassets)\.(?:parastorage|wixstatic)\.com[^>]*>|<meta[^>]+(?:generator|X-Wix|wix)[^>]*>|<link[^>]+fonts\.g[^>]*>', '', s)
+    s = re.sub(r'<wow-image([^>]*)>', lambda m: '<wow-image' + m[1] + '>', s)
+    s = re.sub(r'\s(?:srcset|srcSet)="[^"]*"', '', s)
+    s = links(s)
+    if canon: s = re.sub(r'<link rel="canonical"[^>]*>', canon[0], s)
+    for g in ogs:
+        k = re.match(r'<meta property="og:\w+"', g)[0]; v = links(g) if 'image' in k else g
+        if 'image' in k: v = v.replace('content="/media', f'content="{SITE}/media')
+        s = re.sub(re.escape(k) + r'[^>]*>', lambda m: v, s, count=1)
+    s = s.replace('</head>', '<link rel="icon" href="/media/favicon.svg"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/cart.css"></head>', 1)
+    s = s.replace('</body>', '<script src="/assets/site.js" defer></script><script src="/assets/cart.js" defer></script></body>', 1)
+    if path == '/shop':  # owner's rule, December 2026: the minimum covers student books only
+        assert len(re.findall(r'Minimum order of 30 on all[^<]*orders', s)) >= 1, 'minimum text moved'
+        s = re.sub(r'Minimum order of 30 on all[^<]*orders', 'Minimum order of 30 on all student book orders', s)
+    if path.startswith('/product-page/'):  # the old page drew the description with a script
+        ld = next(json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S) if '"Product"' in x)
+        s, n = re.subn(r'(<div id="[^"]*product-page-details-9"[^>]*>)', lambda m: m[1] + f'<div class="siwm-desc">{html.escape(html.unescape(ld.get("description", "")))}</div>', s, count=1); assert n == 1
+    s = re.sub(r'\n\s*\n+', '\n', s)
+    dst = OUT / ((path[1:] or 'index') + '.html'); dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(s)
+print('pages', len(SLOTS), 'css files', len(used), 'pictures not in copy', len(missing), list(missing)[:12])

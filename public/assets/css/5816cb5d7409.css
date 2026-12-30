@@ -1,0 +1,55 @@
+
+/* S.I.W.M. header, matched to the reference build.
+   Wix authors this header in px* (scaled) units, so it grows with the
+   viewport; the reference is fixed px and does not. These rules pin the
+   shell AND its contents at the reference own breakpoints (640/768/1024).
+   The doubled [id] raises specificity so Wix own !important rules lose. */
+[id$="comp-mtvrb867"][id]{height:auto!important;min-height:0!important;}
+[class*="comp-mtvrb867-container"][class]{grid-template-rows:68px auto!important;}
+[id$="comp-mu74mxmf"][id]{height:auto!important;}
+[id$="comp-mtw3thsb"][id]{height:auto!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;margin:12px 16px!important;width:auto!important;justify-self:stretch!important;align-self:center!important;box-sizing:border-box!important;}
+[id$="comp-mu74jhlt"][id],[id$="comp-mtw3sxrv"][id],[id$="comp-mtw42n76"][id],[id$="comp-mtw4306u"][id]{height:48px!important;grid-template-rows:48px!important;min-width:0!important;flex:1 1 0!important;width:auto!important;}
+[id$="comp-mu74mxmf"] a.wixui-button{height:48px!important;min-height:0!important;padding:8px!important;border-radius:9999px!important;width:100%!important;box-sizing:border-box!important;}
+[id$="comp-mu74mxmf"] .wixui-button__label{font-size:12px!important;font-weight:600!important;letter-spacing:1.44px!important;line-height:16px!important;height:auto!important;}
+[id$="comp-mtw13h3e"][id]{width:auto!important;min-width:0!important;height:auto!important;white-space:nowrap!important;}
+[id$="comp-mtw13h3e"] *{white-space:nowrap!important;}
+@media screen and (min-width:640px) {
+  [id$="comp-mtw3thsb"][id]{gap:12px!important;margin:12px 24px!important;}
+  [id$="comp-mu74jhlt"][id],[id$="comp-mtw3sxrv"][id],[id$="comp-mtw42n76"][id],[id$="comp-mtw4306u"][id]{height:50px!important;grid-template-rows:50px!important;}
+  [id$="comp-mu74mxmf"] a.wixui-button{height:50px!important;padding:12px 24px!important;}
+  [id$="comp-mu74mxmf"] .wixui-button__label{font-size:14px!important;letter-spacing:2.24px!important;line-height:20px!important;}
+}
+@media screen and (min-width:768px) {
+  [id$="comp-mu74jhlt"][id],[id$="comp-mtw3sxrv"][id],[id$="comp-mtw42n76"][id],[id$="comp-mtw4306u"][id]{height:74px!important;grid-template-rows:74px!important;}
+  [id$="comp-mu74mxmf"] a.wixui-button{height:74px!important;}
+  [id$="comp-mu74mxmf"] .wixui-button__label{font-size:16px!important;letter-spacing:2.56px!important;line-height:26px!important;}
+  [id$="comp-mu7h75tb"] .wixui-dropdown-menu__item-label{font-size:16px!important;font-weight:500!important;letter-spacing:0.4px!important;}
+}
+@media screen and (min-width:1024px) {
+  [class*="comp-mtvrb867-container"][class]{grid-template-rows:80px auto!important;}
+  [id$="comp-mu7h9zl0"][id]{margin:14px 0 0 0!important;height:52px!important;}
+  [id$="comp-mtw13h38"][id]{width:40px!important;height:44px!important;}
+  [id$="comp-mtw3thsb"][id]{margin:12px 32px!important;}
+  [id$="comp-mu74jhlt"][id],[id$="comp-mtw3sxrv"][id],[id$="comp-mtw42n76"][id],[id$="comp-mtw4306u"][id]{height:50px!important;grid-template-rows:50px!important;}
+  [id$="comp-mu74mxmf"] a.wixui-button{height:50px!important;}
+  [id$="comp-mu7h75tb"] .wixui-dropdown-menu__item-label{font-size:18px!important;letter-spacing:0.45px!important;}
+}
+
+/* Rules, matched to the reference exactly: 1px everywhere.
+   Wix draws these in px* so they thicken as the viewport grows
+   (3px on the pill bar at 1920). Pinned to 1px here. */
+[id$="comp-mtvrb867"][id]{border-top:0!important;border-bottom:1px solid rgba(0,136,203,0.35)!important;}
+[id$="comp-mu74mxmf"][id] > div[class]{border-width:1px 0 0 0!important;border-style:solid!important;border-color:rgba(0,136,203,0.2)!important;}
+[id$="comp-mu74mxmf"] a.wixui-button{border-width:1px!important;border-style:solid!important;border-color:rgba(0,136,203,0.35)!important;}
+[id$="comp-mtw13h3e"][id]{border:0!important;}
+
+/* Nav row: logo, wordmark, menu and cart all centred on the same line.
+   The cart keeps its own Wix element, count and open behaviour. */
+[id$="comp-mu7r0n62"][id],[id$="comp-mu7h75tb"][id],[id$="comp-mtw13h3e"][id],[id$="comp-mtw13h38"][id]{margin-top:0!important;margin-bottom:0!important;align-self:center!important;}
+
+/* Pin the header to the top of the viewport. Done in CSS rather than with Wix own
+   sticky, for the same reason as the bottom bar: it keeps the global section intact. */
+[id$="comp-mtvrb867"][id]{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:999989!important;}
+#SITE_CONTAINER{padding-top:156px!important;}
+@media screen and (max-width:1023px){#SITE_CONTAINER{padding-top:168px!important;}}
+@media screen and (max-width:639px){#SITE_CONTAINER{padding-top:144px!important;}}
