@@ -164,3 +164,22 @@ for p, t in docs.items():
 for f in (OUT / 'assets/css').glob('*.css'):
     if not f.name.startswith(('base-', 'page-')): f.unlink()
 print('style files now', len(list((OUT / 'assets/css').glob('*.css'))), 'most on one page', max(len(re.findall('rel="stylesheet"', p.read_text())) for p in docs))
+
+# ---- search engines: product pictures, full addresses, sitemap, robots, missing page ----
+def full(m):
+    fix = lambda v: {k: fix(x) for k, x in v.items()} if isinstance(v, dict) else [fix(x) for x in v] if isinstance(v, list) else SITE + v if isinstance(v, str) and re.match(r'/[\w-][^\s]*$', v) else v
+    return m[1] + json.dumps(fix(json.loads(m[2])), ensure_ascii=False).replace('</', '<\\/') + m[3]
+for path in SLOTS:
+    f = OUT / ((path[1:] or 'index') + '.html'); t = f.read_text()
+    t = re.sub(r'(<script[^>]*ld\+json[^>]*>)(.*?)(</script>)', full, t, flags=re.S)
+    old = (SRC / 'pages' / ((path[1:].replace('/', '__') or 'index') + '.html')).read_text()
+    for kind, key in (('property', 'og:image'), ('name', 'twitter:image')):
+        m = re.search(rf'<meta[^>]*"{key}"[^>]*content="([^"]*)"', old)
+        if m and f'"{key}"' not in t:
+            u = links('"' + m[1] + '"').strip('"')
+            assert u.startswith('/media/'), (path, u)
+            t = t.replace('</head>', f'<meta {kind}="{key}" content="{SITE}{u}"></head>', 1)
+    f.write_text(t)
+(OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{SITE}{"" if p == "/" else p}</loc></url>' for p in sorted(SLOTS) if 'content="noindex' not in (OUT / ((p[1:] or 'index') + '.html')).read_text()) + '\n</urlset>\n')
+(OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /checkout\n\nUser-agent: PetalBot\nDisallow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+(OUT / '404.html').write_text('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Say It With Music</title><link rel="icon" href="/media/favicon.svg"><link rel="stylesheet" href="/assets/fonts.css"></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0b0a;color:#f3eee4;font:18px/1.6 Outfit,system-ui,sans-serif;text-align:center"><main style="padding:24px"><h1 style="font:700 30px/1.2 Syne,sans-serif;color:#0088cb">Page not found</h1><p>That page may have moved.</p><p><a style="color:#00a8e8" href="/">Go to the home page</a> or <a style="color:#00a8e8" href="/contact-us">contact us</a>.</p></main></body></html>')

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /checkout
+
+User-agent: PetalBot
+Disallow: /
+
+Sitemap: https://www.sayitwith-music.com/sitemap.xml
