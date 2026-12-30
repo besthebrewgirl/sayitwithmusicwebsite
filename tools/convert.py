@@ -165,6 +165,8 @@ for f in (OUT / 'assets/css').glob('*.css'):
     if not f.name.startswith(('base-', 'page-')): f.unlink()
 print('style files now', len(list((OUT / 'assets/css').glob('*.css'))), 'most on one page', max(len(re.findall('rel="stylesheet"', p.read_text())) for p in docs))
 
+DESC = json.load(open(Path(__file__).with_name('descriptions.json')))  # pages the old site had no description for
+SHARE = f'{SITE}/media/share.jpg'
 # ---- search engines: product pictures, full addresses, sitemap, robots, missing page ----
 def full(m):
     fix = lambda v: {k: fix(x) for k, x in v.items()} if isinstance(v, dict) else [fix(x) for x in v] if isinstance(v, list) else SITE + v if isinstance(v, str) and re.match(r'/[\w-][^\s]*$', v) else v
@@ -179,6 +181,14 @@ for path in SLOTS:
             u = links('"' + m[1] + '"').strip('"')
             assert u.startswith('/media/'), (path, u)
             t = t.replace('</head>', f'<meta {kind}="{key}" content="{SITE}{u}"></head>', 1)
+    if path in DESC:
+        assert not re.search(r'<meta[^>]*name="description"', t), path
+        d = html.escape(DESC[path], quote=True); add = f'<meta name="description" content="{d}">'
+        for kind, key in (('property', 'og:description'), ('name', 'twitter:description')):
+            if f'"{key}"' not in t: add += f'<meta {kind}="{key}" content="{d}">'
+        t = t.replace('</head>', add + '</head>', 1)
+    if '"og:image"' not in t:
+        t = t.replace('</head>', f'<meta property="og:image" content="{SHARE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Say It With Music: a singer in headphones at a studio microphone"><meta name="twitter:image" content="{SHARE}"></head>', 1)
     f.write_text(t)
 (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{SITE}{"" if p == "/" else p}</loc></url>' for p in sorted(SLOTS) if 'content="noindex' not in (OUT / ((p[1:] or 'index') + '.html')).read_text()) + '\n</urlset>\n')
 (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /checkout\n\nUser-agent: PetalBot\nDisallow: /\n\nSitemap: {SITE}/sitemap.xml\n')
