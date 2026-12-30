@@ -135,6 +135,7 @@ for path, o in SLOTS.items():
     if path.startswith('/product-page/'):  # the old page drew the description with a script
         ld = next(json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S) if '"Product"' in x)
         s, n = re.subn(r'(<div id="[^"]*product-page-details-9"[^>]*>)', lambda m: m[1] + f'<div class="siwm-desc">{html.escape(html.unescape(ld.get("description", "")))}</div>', s, count=1); assert n == 1
+    s = re.sub(r'<div class="[^"]*" data-hook="DoNotSellMyData-wrapper">.*?</button></div>', '', s, flags=re.S)  # removed at the owner's request, 30 December 2026
     s = re.sub(r'\n\s*\n+', '\n', s)
     dst = OUT / ((path[1:] or 'index') + '.html'); dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(typos(s))
 print('pages', len(SLOTS), 'css files', len(used), 'pictures not in copy', len(missing), list(missing)[:12])

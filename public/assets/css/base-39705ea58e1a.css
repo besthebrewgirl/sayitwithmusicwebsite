@@ -212,6 +212,8 @@ main [data-hook=product-page] [data-hook*="SocialIcon"] svg,main [data-hook=prod
   #SITE_CONTAINER ul[data-hook=product-list-wrapper][data-hook]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   #SITE_CONTAINER ul[data-hook=product-list-wrapper]>li{width:auto!important;min-width:0!important}
 }
+[id$="_r_comp-mv5gr9wr"]{display:none!important}
+@media(min-width:1001px){footer{padding-bottom:44px!important}}
 :root{--c-bg:#0c0b0a;--c-card:#1b1917;--c-line:#2b3a44;--c-ink:#f3eee4;--c-mute:#b0a99d;--c-sky:#00a8e8}
 #siwm-cart,#siwm-pick{color:var(--c-ink);font:16px/1.5 Outfit,system-ui,sans-serif;background:var(--c-card);border:0;padding:0}
 #siwm-cart{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(440px,100vw);max-width:none;border-left:1px solid var(--c-line)}

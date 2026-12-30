@@ -89,3 +89,6 @@ main [data-hook=product-page] [data-hook*="SocialIcon"] svg,main [data-hook=prod
   #SITE_CONTAINER ul[data-hook=product-list-wrapper][data-hook]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   #SITE_CONTAINER ul[data-hook=product-list-wrapper]>li{width:auto!important;min-width:0!important}
 }
+
+[id$="_r_comp-mv5gr9wr"]{display:none!important}
+@media(min-width:1001px){footer{padding-bottom:44px!important}}
