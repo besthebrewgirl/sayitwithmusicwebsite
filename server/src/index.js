@@ -1,3 +1,4 @@
+import { gate } from './gate.js';
 import { CATALOG, checkCart, missingSetup, variant } from './catalog.js';
 
 const json = (o, status = 200) => Response.json(o, { status });
@@ -158,6 +159,7 @@ export default {
     if (route === 'POST /api/webhooks/stripe') return stripeWebhook(req, env, ctx);
     if (route === 'POST /api/webhooks/lulu') return luluWebhook(req, env);
     if (route === 'POST /api/webhooks/printful') return printfulWebhook(req, env, url);
+    const answer = await gate(req, env); if (answer) return answer;
     return env.ASSETS ? env.ASSETS.fetch(req) : json({ error: 'not found' }, 404);
   },
   async scheduled(_e, env) {

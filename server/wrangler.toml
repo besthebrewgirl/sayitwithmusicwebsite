@@ -1,10 +1,11 @@
 name = "sayitwithmusic"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-assets = { directory = "../public", binding = "ASSETS" }
+assets = { directory = "../public", binding = "ASSETS", run_worker_first = true }
 triggers = { crons = ["*/10 * * * *"] }
 
 [vars]
+STAGING = "true" # private test site: everything asks for a password. Remove at launch.
 SITE_URL = "https://staging.example.com"
 LULU_API = "https://api.sandbox.lulu.com" # sandbox: nothing is printed
 PRINTFUL_CONFIRM = "false"                # false: orders arrive in Printful as drafts
@@ -16,5 +17,10 @@ binding = "DB"
 database_name = "sayitwithmusic"
 database_id = "replace-me"
 
+[[kv_namespaces]] # private storage for curriculum pages and clips
+binding = "PRIVATE"
+id = "replace-me"
+
 # Secrets are never saved here. Set each one with: wrangler secret put NAME
-# STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LULU_KEY, LULU_SECRET, PRINTFUL_TOKEN, PRINTFUL_HOOK_SECRET
+# STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LULU_KEY, LULU_SECRET, PRINTFUL_TOKEN, PRINTFUL_HOOK_SECRET,
+# STAGING_PASSWORD, ADMIN_PASSWORD, CURRICULUM_SCHOOLS, CURRICULUM_TEEN, CURRICULUM_YOUNG
