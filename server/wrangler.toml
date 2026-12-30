@@ -1,0 +1,20 @@
+name = "sayitwithmusic"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+assets = { directory = "../public", binding = "ASSETS" }
+triggers = { crons = ["*/10 * * * *"] }
+
+[vars]
+SITE_URL = "https://staging.example.com"
+LULU_API = "https://api.sandbox.lulu.com" # sandbox: nothing is printed
+PRINTFUL_CONFIRM = "false"                # false: orders arrive in Printful as drafts
+CONTACT_EMAIL = "orders@example.com"
+STRIPE_SHIPPING_RATES = "shr_replace_me"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sayitwithmusic"
+database_id = "replace-me"
+
+# Secrets are never saved here. Set each one with: wrangler secret put NAME
+# STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LULU_KEY, LULU_SECRET, PRINTFUL_TOKEN, PRINTFUL_HOOK_SECRET
